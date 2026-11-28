@@ -254,7 +254,6 @@ DASHBOARD_PAGE = """
 def home():
     return render_template_string(HOME_PAGE)
 
-
 @app.route("/submit", methods=["POST"])
 def submit():
     name = request.form["name"].strip()
@@ -262,8 +261,11 @@ def submit():
     message = request.form["message"].strip()
 
     category, response, escalation = analyze_request(message)
-if not escalation:
-    response = generate_ai_response(message, category)
+
+    # Generate an AI response only when human escalation is not required.
+    if not escalation:
+        response = generate_ai_response(message, category)
+
     ticket = {
         "id": len(tickets) + 1,
         "name": name,
@@ -285,7 +287,6 @@ if not escalation:
         response=response,
         escalation=escalation
     )
-
 
 @app.route("/admin")
 def admin():
