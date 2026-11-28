@@ -1,74 +1,103 @@
-# Lab 4 – Vibe-Coding Backend Prototype
+# Lab 4 – AI-Assisted Customer Support Backend Prototype
 
 **Project:** Wasatch Outfitters Collective (WOC)  
+**Course:** IS 3060 – KPMG Group Consulting Project  
 **Team:** The Data Collective  
 **Track:** Track B – AI & Analytics  
-**Developer:** Meghan Stanbrough
+**Developer:** Meghan Stanbrough  
+**Role:** Technology Builder
 
 ## 1. Project Objective
 
-The objective of this prototype was to develop a customer support backend that demonstrates how automation and AI-assisted decision support could improve the way Wasatch Outfitters Collective manages customer inquiries.
+The objective of Lab 4 was to develop a backend prototype demonstrating how artificial intelligence and automation could improve customer support operations at Wasatch Outfitters Collective.
 
-The proposed system is designed to organize incoming requests, provide consistent suggested responses, and identify situations that require assistance from a human employee.
+The proposed solution organizes customer inquiries, generates suggested responses, and identifies situations that require employee attention.
+
+The prototype demonstrates how AI can assist customer support employees while maintaining human oversight.
 
 ## 2. Application Overview
 
 The application was developed using Python and Flask and deployed through Render.
 
-Customers access a web-based support form where they enter their contact information, select a support category, and describe their question or concern.
+Customers access a web-based support form where they provide their contact information, select a support category, and describe their question or concern.
 
-The backend processes the submitted information and determines how the inquiry should be handled.
+The backend analyzes each inquiry, determines whether human escalation is necessary, and generates an AI-assisted response when appropriate.
 
-## 3. Main Components
+An employee dashboard allows staff to view submitted requests and update their review status.
+
+## 3. Technical Components
 
 ### Customer Support Form
 
 The customer-facing interface collects:
+
 - Customer name
 - Email address
 - Support category
 - Description of the issue
 
-### Inquiry Classification
+The form submits this information to the Flask backend for processing.
 
-The `analyze_request()` function evaluates the customer's message using predefined keywords.
+### Automatic Inquiry Categorization
 
-The system can identify inquiries involving:
+The `analyze_request()` function evaluates customer messages using predefined keywords.
+
+The system identifies inquiries involving:
+
 - Rental availability
 - Class registration
 - Late fees
 - Repair status
 - Other or unclassified questions
 
-### Suggested Responses
+This allows incoming requests to be organized before a response is generated.
 
-After identifying a category, the system provides a predefined response associated with that category.
+### OpenAI API Integration
 
-This demonstrates how a support system could help employees respond to common questions more consistently.
+The prototype integrates the OpenAI API to generate conversational customer support responses.
+
+The `generate_ai_response()` function sends the customer's inquiry, assigned category, and available FAQ information to the OpenAI Responses API.
+
+The AI is instructed to:
+
+- Provide friendly and professional responses.
+- Use the supplied FAQ information.
+- Avoid inventing prices, policies, availability, repair updates, or account details.
+- Direct customers to human assistance when an answer cannot be confidently provided.
+- Avoid promising refunds or making company policy decisions.
+
+This integration demonstrates how generative AI can help provide more natural and consistent responses to common customer inquiries.
 
 ### Human Escalation
 
-The system flags certain inquiries for human review.
+Human oversight is incorporated into the backend.
+
+Certain keywords trigger escalation before the AI response generator is called.
 
 Examples include:
-- Refund requests
-- Customer complaints
-- Requests to speak with a manager
-- Safety concerns
-- Unrecognized questions
 
-This approach demonstrates the importance of human oversight when automated responses may not be sufficient.
+- Complaints
+- Refund requests
+- Disputes
+- Requests to speak with a manager
+- Injury or safety concerns
+- Emergency situations
+- Unclassified inquiries
+
+These requests are flagged for employee review rather than receiving an automated AI-generated answer.
 
 ### Employee Dashboard
 
-The employee dashboard displays submitted support requests, including:
+The employee dashboard displays submitted support requests and includes:
+
 - Request number
 - Customer information
 - Assigned category
 - Customer message
 - Review status
+- Option to mark a request as reviewed
 
-Employees can mark requests as reviewed.
+This provides employees with a centralized view of incoming support requests.
 
 ## 4. Technology and Deployment
 
@@ -78,74 +107,89 @@ The following technologies were used:
 |---|---|
 | Python | Backend programming |
 | Flask | Web application framework |
-| HTML | Page structure and forms |
-| CSS | User interface styling |
+| OpenAI API | Generating customer support responses |
+| HTML | Customer and employee interface structure |
+| CSS | Interface styling |
 | Gunicorn | Application server |
 | GitHub | Source code repository |
 | Render | Application hosting and deployment |
 
-The application is deployed from GitHub through Render.
+The application is deployed through Render and connected to the GitHub repository.
 
 **Build Command:**
+
 `pip install -r requirements.txt`
 
 **Start Command:**
+
 `gunicorn app:app`
+
+The OpenAI API key is stored as a secure environment variable in Render rather than being included in the source code.
 
 ## 5. Testing and Results
 
-The prototype was tested using sample customer support inquiries.
+The application was tested using sample customer support inquiries.
 
-### Test 1: Repair Status
+### Test 1: Rental Availability
 
-**Sample inquiry:**  
-"I need an update on my vehicle repair."
+**Sample inquiry:**
+
+"Hi! I'm interested in renting equipment for a weekend trip. Can you explain how I can check availability?"
 
 **Expected behavior:**
-- Categorized as Repair Status.
-- Displays a suggested repair-status response.
-- Appears in the employee dashboard.
+
+- Inquiry is categorized as Rental Availability.
+- The OpenAI API generates a conversational response.
+- The customer receives the suggested response.
+
+**Result:** Successfully demonstrated. The application generated an AI response.
 
 ### Test 2: Refund and Manager Request
 
-**Sample inquiry:**  
-"I want a refund and need to speak to a manager."
+**Sample inquiry:**
+
+"I want a refund and need to speak with a manager immediately."
 
 **Expected behavior:**
-- Flagged for human review.
-- Displays a message explaining that a team member should review the request.
-- Appears in the employee dashboard as requiring attention.
 
-Both test scenarios were successfully demonstrated.
+- Inquiry triggers the human escalation rules.
+- The request is flagged for human review.
+- The AI response generator is bypassed.
+
+**Result:** Successfully demonstrated. The request was flagged for human review.
 
 ## 6. Limitations
 
-The prototype demonstrates a simplified support workflow and has several limitations:
+The prototype demonstrates a simplified customer support workflow and has several limitations:
 
-- It uses predefined keyword rules rather than a live generative AI model.
-- Suggested responses come from predefined FAQ content.
-- Requests are stored in temporary application memory.
+- Inquiry categorization and escalation depend on predefined keywords.
+- AI responses are limited by the information supplied to the model.
+- Requests are stored temporarily in application memory.
 - Requests are lost when the application restarts.
-- The employee dashboard does not have authentication.
-- The prototype has not been configured for production customer data.
+- The employee dashboard does not currently include authentication.
+- The prototype is not connected to a permanent customer database.
+- The application has not been prepared to process real customer information.
 
-These limitations were accepted to keep the prototype focused on demonstrating the core workflow.
+These limitations were accepted to keep the project focused on demonstrating the core functionality.
 
 ## 7. Future Recommendations
 
 Future development could include:
 
 1. Connecting the backend to a permanent PostgreSQL database.
-2. Integrating a generative AI model to handle a wider range of customer questions.
-3. Adding employee authentication and role-based access.
-4. Improving escalation rules and allowing employees to respond directly.
-5. Connecting customer support data to analytics dashboards.
-6. Implementing privacy and security controls before handling real customer information.
+2. Expanding the FAQ information and approved company policies available to the AI.
+3. Improving inquiry classification and escalation beyond keyword matching.
+4. Adding employee authentication and role-based access.
+5. Integrating analytics to monitor response times, inquiry categories, and customer satisfaction.
+6. Implementing additional privacy, security, and AI governance controls.
+7. Connecting the backend to the customer-facing prototype for a more complete support experience.
 
 ## 8. Conclusion
 
-The Lab 4 prototype demonstrates a possible approach to improving customer support operations at Wasatch Outfitters Collective.
+The Lab 4 prototype demonstrates how Wasatch Outfitters Collective could use AI and automation to improve customer support operations.
 
-By combining inquiry classification, suggested responses, and human escalation, the application illustrates how automation could help organize customer service requests while keeping employees involved in situations requiring additional attention.
+The completed application combines automated inquiry categorization, OpenAI-generated responses, human escalation, and an employee dashboard.
 
-The completed prototype provides a foundation for future development and integration with the larger WOC AI and analytics solution.
+The prototype successfully demonstrates how AI can assist with common customer inquiries while keeping employees involved in requests requiring additional attention.
+
+This backend provides a foundation for future development of WOC's centralized, AI-assisted customer support solution.
