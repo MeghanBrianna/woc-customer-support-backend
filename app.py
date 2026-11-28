@@ -1,4 +1,6 @@
 from flask import Flask, request, redirect, url_for, render_template_string
+import os
+from openai import OpenAI
 
 app = Flask(__name__)
 
@@ -25,6 +27,53 @@ FAQS = {
     }
 }
 
+def generate_ai_response(message, category):
+    """Generate a customer support response using OpenAI."""
+
+    if not os.environ.get("OPENAI_API_KEY"):
+        return FAQS.get(category, {}).get(
+            "response",
+            "A team member will review your request and follow up."
+        )
+
+    try:
+        client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+
+        faq_information = "\n".join(
+            f"{name}: {details['response']}"
+            for name, details in FAQS.items()
+        )
+
+        result = client.responses.create(
+            model="gpt-5.5",
+            instructions=(
+                "You are the customer support assistant for "
+                "Wasatch Outfitters Collective (WOC). "
+                "Write friendly, professional, concise responses. "
+                "Use only the supplied FAQ information. "
+                "Never invent prices, policies, availability, "
+                "repair updates, or account details. "
+                "If you cannot answer confidently, tell the customer "
+                "a human employee will follow up. "
+                "Do not promise refunds or make policy decisions."
+            ),
+            input=(
+                f"Support category: {category}\n"
+                f"Customer question: {message}\n\n"
+                f"Available FAQ information:\n{faq_information}"
+            ),
+            max_output_tokens=180
+        )
+
+        return result.output_text.strip()
+
+    except Exception as error:
+        print(f"OpenAI API error: {error}")
+
+        return FAQS.get(category, {}).get(
+            "response",
+            "A team member will review your request and follow up."
+        )
 
 def analyze_request(message):
     message = message.lower()
@@ -213,7 +262,8 @@ def submit():
     message = request.form["message"].strip()
 
     category, response, escalation = analyze_request(message)
-
+if not escalation:
+    response = generate_ai_response(message, category)
     ticket = {
         "id": len(tickets) + 1,
         "name": name,
